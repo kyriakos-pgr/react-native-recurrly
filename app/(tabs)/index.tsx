@@ -1,11 +1,12 @@
 import ListHeading from "@/components/ListHeading";
 import SubscriptionCard from "@/components/SubscriptionCard";
 import UpcomingSubscriptionCard from "@/components/UpcomingSubscriptionCard";
+import { useUser } from "@clerk/expo";
 import dayjs from "dayjs";
 import { useState } from "react";
 import { FlatList, Image, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { HOME_BALANCE, HOME_SUBSCRIPTIONS, HOME_USER, UPCOMING_SUBSCRIPTIONS } from "../../constants/data";
+import { HOME_BALANCE, HOME_SUBSCRIPTIONS, UPCOMING_SUBSCRIPTIONS } from "../../constants/data";
 import { icons } from "../../constants/icons";
 import images from "../../constants/images";
 import { formatCurrency } from "../../constants/lib/utils";
@@ -13,6 +14,7 @@ import "../../global.css";
 
 
 export default function Index() {
+  const { user, isLoaded } = useUser();
   const [expandedSusbscriptionId, setExpandedSubscriptionId] =  useState<string |
   null>(null);
   return (
@@ -22,8 +24,22 @@ export default function Index() {
         <>
               <View className="home-header">
         <View className="home-user">
-          <Image source={images.avatar} className="home-avatar" />
-          <Text className="home-user-name">{HOME_USER.name}</Text>
+          <Image
+           source={
+              user?.imageUrl
+              ? { uri: user.imageUrl }
+              : images.avatar
+                  }
+            className="home-avatar"
+          />
+          <Text className="home-user-name">
+           {isLoaded
+            ? user?.username ||
+            user?.firstName ||
+            user?.primaryEmailAddress?.emailAddress ||
+            "User"
+            : "Loading..."}
+          </Text>
         </View>
 
         <Image source={icons.add} className="home-add-icon" />
