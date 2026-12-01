@@ -1,6 +1,18 @@
 import '@/global.css';
-import { Stack } from "expo-router";
+import { useAuth } from '@clerk/expo';
+import { Redirect, Stack } from 'expo-router';
+import { View } from 'react-native';
 
 export default function RootLayout() {
-  return <Stack screenOptions={{ headerShown: false }}  />;
+  const { isLoaded, isSignedIn } = useAuth();
+
+  if (!isLoaded) {
+    return <View className="flex-1 bg-background" />;
+  }
+
+  if (isSignedIn) {
+    return <Redirect href="/(tabs)" />;
+  }
+
+  return <Stack screenOptions={{ headerShown: false, animation: 'fade' }} />;
 }
